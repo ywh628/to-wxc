@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>to my love ♡</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5ef;color:#514b47;font-family:Georgia,"Noto Serif SC",serif}
+main{max-width:680px;margin:auto;padding:38px 22px}
+header{text-align:center;padding:45px 0 30px}
+h1{font-size:38px;font-weight:400;letter-spacing:2px;margin:0 0 12px}
+.sub{color:#a69a91;font-size:14px;letter-spacing:2px}
+.card{background:#fffdfa;border:1px solid #eee7df;border-radius:16px;padding:24px;margin:18px 0}
+input,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #e8dfd7;border-radius:9px;background:#fffdfa;font:15px inherit;color:#514b47}
+textarea{min-height:180px;resize:vertical;line-height:1.9}
+button{border:0;border-radius:9px;padding:12px 20px;background:#a98e83;color:white;font-size:14px;cursor:pointer;margin:5px 5px 5px 0}
+button.secondary{background:#eee7df;color:#675c55}
+button.delete{background:#f2e5e2;color:#956d65}
+button:disabled{opacity:.5}
+label{font-size:13px;color:#8f8178}
+.letter{white-space:pre-wrap;line-height:1.9;font-size:15px;margin:18px 0}
+.date{font-size:12px;color:#aa9b91}
+.hidden{display:none}
+#message{font-size:13px;color:#9b756a;line-height:1.7}
+footer{text-align:center;color:#b5a69c;font-size:12px;padding:35px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>to my love ♡</h1>
+<div class="sub">a little place for all my love</div>
+</header>
+
+<section class="card" id="auth">
+<h2 style="font-weight:400">欢迎来到我们的小世界</h2>
+<p style="color:#a69a91;font-size:14px">登录后，开启只属于我们的回忆。</p>
+<label>邮箱</label>
+<input id="email" type="email" placeholder="输入邮箱地址">
+<label>密码</label>
+<input id="password" type="password" placeholder="至少 6 位密码">
+<button id="loginBtn">登录</button>
+<button class="secondary" id="signupBtn">注册账号</button>
+<p id="message"></p>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2 style="font-weight:400">我们的情书</h2>
+<button class="secondary" id="logoutBtn">退出登录</button>
+</div>
+<p style="font-size:13px;color:#a69a91">把想说的话，慢慢写下来。</p>
+<button id="newBtn">＋ 写一封情书</button>
+</div>
+
+<div class="card hidden" id="editor">
+<h2 id="editorTitle" style="font-weight:400">写一封情书</h2>
+<label>标题</label>
+<input id="letterTitle" placeholder="给你的第几封信...">
+<label>日期</label>
+<input id="letterDate" type="date">
+<label>正文</label>
+<textarea id="letterBody" placeholder="亲爱的，今天也有好多话想对你说……"></textarea>
+<button id="saveBtn">保存情书</button>
+<button class="secondary" id="cancelBtn">取消</button>
+<p id="saveMessage"></p>
+</div>
+
+<div id="letters"></div>
+</section>
+<footer>made with love ♡</footer>
+</main>
+
+<script>
+const SUPABASE_URL = "https://kbbcdsbrdjpvlvtefgnr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pyOsMWgIIAjcqMLiYQaKCA_MeJ73YFB";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString("en-CA");
+
+function showMessage(text){$("message").textContent=text;}
+
+async function refresh(){
+  const {data,error}=await db.from("letters")
+    .select("*").order("letter_date",{ascending:false});
+  if(error){$("letters").textContent="暂时无法读取情书："+error.message;return;}
+  $("letters").innerHTML="";
+  if(!data.length){
+    $("letters").innerHTML='<div class="card" style="text-align:center;color:#aa9b91">这里还空空的，写下第一封情书吧 ♡</div>';
+    return;
+  }
+  data.forEach(letter=>{
+    const box=document.createElement("div");
+    box.className="card";
+    const title=document.createElement("h2");
+    title.style.fontWeight="400";
+    title.textContent=letter.title;
+    const date=document.createElement("div");
+    date.className="date";
+    date.textContent=letter.letter_date;
+    const body=document.createElement("div");
+    body.className="letter";
+    body.textContent=letter.body;
+    const edit=document.createElement("button");
+    edit.className="secondary";
+    edit.textContent="编辑";
+    edit.onclick=()=>openEditor(letter);
+    const del=document.createElement("button");
+    del.className="delete";
+    del.textContent="删除";
+    del.onclick=()=>removeLetter(letter.id);
+    box.append(title,date,body,edit,del);
+    $("letters").appendChild(box);
+  });
+}
+
+function openEditor(letter=null){
+  editingId=letter?letter.id:null;
+  $("editorTitle").textContent=letter?"编辑情书":"写一封情书";
+  $("letterTitle").value=letter?letter.title:"";
+  $("letterDate").value=letter?letter.letter_date:today();
+  $("letterBody").value=letter?letter.body:"";
+  $("saveMessage").textContent="";
+  $("editor").classList.remove("hidden");
+  $("editor").scrollIntoView({behavior:"smooth"});
+}
+function closeEditor(){$("editor").classList.add("hidden");}
+
+async function removeLetter(id){
+  if(!confirm("确定要删除这封情书吗？"))return;
+  const {error}=await db.from("letters").delete().eq("id",id);
+  if(error)alert("删除失败："+error.message);
+  else refresh();
+}
+
+async function checkUser(){
+  const {data}=await db.auth.getSession();
+  currentUser=data.session?.user||null;
+  $("auth").classList.toggle("hidden",!!currentUser);
+  $("app").classList.toggle("hidden",!currentUser);
+  if(currentUser)refresh();
+}
+
+$("loginBtn").onclick=async()=>{
+  const {error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),password:$("password").value
+  });
+  if(error)showMessage("登录失败："+error.message);
+  else showMessage("登录成功！");
+};
+$("signupBtn").onclick=async()=>{
+  const {data,error}=await db.auth.signUp({
+    email:$("email").value.trim(),password:$("password").value
+  });
+  if(error)showMessage("注册失败："+error.message);
+  else if(!data.session)showMessage("注册成功！请查看邮箱并点击验证链接，再回来登录。");
+  else showMessage("注册成功！");
+};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();};
+$("newBtn").onclick=()=>openEditor();
+$("cancelBtn").onclick=closeEditor;
+
+$("saveBtn").onclick=async()=>{
+  const title=$("letterTitle").value.trim();
+  const body=$("letterBody").value.trim();
+  const letter_date=$("letterDate").value;
+  if(!title||!body||!letter_date){
+    $("saveMessage").textContent="请填写标题、日期和正文。";return;
+  }
+  $("saveBtn").disabled=true;
+  let result;
+  if(editingId){
+    result=await db.from("letters").update({title,body,letter_date})
+      .eq("id",editingId);
+  }else{
+    result=await db.from("letters").insert({
+      title,body,letter_date,user_id:currentUser.id
+    });
+  }
+  $("saveBtn").disabled=false;
+  if(result.error){
+    $("saveMessage").textContent="保存失败："+result.error.message;
+  }else{
+    closeEditor();
+    refresh();
+  }
+};
+
+db.auth.onAuthStateChange(()=>checkUser());
+checkUser();
+</script>
+</body>
+</html>

@@ -126,6 +126,9 @@ data.forEach(letter=>{
         toggle.textContent=isHidden?"展开情书 ♡":"收起情书";
     };
 
+box.append(title,date,toggle,content);
+
+if(currentUser.id === "34580457-4726-41ee-a683-a08a0e074b7c"){
     const edit=document.createElement("button");
     edit.className="secondary";
     edit.textContent="编辑";
@@ -136,7 +139,8 @@ data.forEach(letter=>{
     del.textContent="删除";
     del.onclick=()=>removeLetter(letter.id);
 
-    box.append(title,date,toggle,content,edit,del);
+    box.append(edit,del);
+}
     $("letters").appendChild(box);
 });
 

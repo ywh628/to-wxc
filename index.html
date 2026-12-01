@@ -97,29 +97,49 @@ async function refresh(){
     $("letters").innerHTML='<div class="card" style="text-align:center;color:#aa9b91">这里还空空的，写下第一封情书吧 ♡</div>';
     return;
   }
-  data.forEach(letter=>{
+  
+data.forEach(letter=>{
     const box=document.createElement("div");
     box.className="card";
+
     const title=document.createElement("h2");
     title.style.fontWeight="400";
     title.textContent=letter.title;
+
     const date=document.createElement("div");
     date.className="date";
     date.textContent=letter.letter_date;
+
+    const content=document.createElement("div");
+    content.className="hidden";
+
     const body=document.createElement("div");
     body.className="letter";
     body.textContent=letter.body;
+    content.appendChild(body);
+
+    const toggle=document.createElement("button");
+    toggle.className="secondary";
+    toggle.textContent="展开情书 ♡";
+    toggle.onclick=()=>{
+        const isHidden=content.classList.toggle("hidden");
+        toggle.textContent=isHidden?"展开情书 ♡":"收起情书";
+    };
+
     const edit=document.createElement("button");
     edit.className="secondary";
     edit.textContent="编辑";
     edit.onclick=()=>openEditor(letter);
+
     const del=document.createElement("button");
     del.className="delete";
     del.textContent="删除";
     del.onclick=()=>removeLetter(letter.id);
-    box.append(title,date,body,edit,del);
+
+    box.append(title,date,toggle,content,edit,del);
     $("letters").appendChild(box);
-  });
+});
+
 }
 
 function openEditor(letter=null){

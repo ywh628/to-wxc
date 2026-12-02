@@ -50,22 +50,22 @@ footer{text-align:center;color:#b5a69c;font-size:12px;padding:35px 0}
 <section id="app" class="hidden">
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<h2 style="font-weight:400">我们的情书</h2>
+<h2 style="font-weight:400">给wxc写的信</h2>
 <button class="secondary" id="logoutBtn">退出登录</button>
 </div>
 <p style="font-size:13px;color:#a69a91">把想说的话，慢慢写下来。</p>
-<button id="newBtn">＋ 写一封情书</button>
+<button id="newBtn">＋ 写一段话给小猪</button>
 </div>
 
 <div class="card hidden" id="editor">
-<h2 id="editorTitle" style="font-weight:400">写一封情书</h2>
+<h2 id="editorTitle" style="font-weight:400">写一段话给小猪</h2>
 <label>标题</label>
 <input id="letterTitle" placeholder="给你的第几封信...">
 <label>日期</label>
 <input id="letterDate" type="date">
 <label>正文</label>
 <textarea id="letterBody" placeholder="亲爱的，今天也有好多话想对你说……"></textarea>
-<button id="saveBtn">保存情书</button>
+<button id="saveBtn">保存</button>
 <button class="secondary" id="cancelBtn">取消</button>
 <p id="saveMessage"></p>
 </div>
@@ -120,7 +120,7 @@ data.forEach(letter=>{
 
     const toggle=document.createElement("button");
     toggle.className="secondary";
-    toggle.textContent="展开情书 ♡";
+    toggle.textContent="展开 ♡";
     toggle.onclick=()=>{
     const wasOpen=!content.classList.contains("hidden");
 
@@ -129,15 +129,15 @@ data.forEach(letter=>{
     });
 
     document.querySelectorAll(".toggle-letter").forEach(btn=>{
-        btn.textContent="展开情书 ♡";
+        btn.textContent="展开 ♡";
     });
 
     if(wasOpen){
         content.classList.add("hidden");
-        toggle.textContent="展开情书 ♡";
+        toggle.textContent="展开 ♡";
     }else{
         content.classList.remove("hidden");
-        toggle.textContent="收起情书";
+        toggle.textContent="收起";
     }
 };
 
@@ -163,7 +163,7 @@ if(currentUser.id === "34580457-4726-41ee-a683-a08a0e074b7c"){
 
 function openEditor(letter=null){
   editingId=letter?letter.id:null;
-  $("editorTitle").textContent=letter?"编辑情书":"写一封情书";
+  $("editorTitle").textContent=letter?"编辑情书":"写一段话给小猪";
   $("letterTitle").value=letter?letter.title:"";
   $("letterDate").value=letter?letter.letter_date:today();
   $("letterBody").value=letter?letter.body:"";

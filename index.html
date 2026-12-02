@@ -122,18 +122,20 @@ data.forEach(letter=>{
     toggle.className="secondary";
     toggle.textContent="展开情书 ♡";
     toggle.onclick=()=>{
-        const wasHidden=content.classList.contains("hidden");
+    const wasOpen=!content.classList.contains("hidden");
 
-        document.querySelectorAll("#letters .card").forEach(card=>{
-            const c=card.querySelector(".hidden");
-            const b=card.querySelector("button");
-            if(c && b){
-                c.classList.add("hidden");
-                b.textContent="展开情书 ♡";
-            }
-        });
+    document.querySelectorAll(".letter-content").forEach(item=>{
+        item.classList.add("hidden");
+    });
 
-    if(wasHidden){
+    document.querySelectorAll(".toggle-letter").forEach(btn=>{
+        btn.textContent="展开情书 ♡";
+    });
+
+    if(wasOpen){
+        content.classList.add("hidden");
+        toggle.textContent="展开情书 ♡";
+    }else{
         content.classList.remove("hidden");
         toggle.textContent="收起情书";
     }

@@ -197,10 +197,14 @@ $("loginBtn").onclick=async()=>{
 };
 $("signupBtn").onclick=async()=>{
   const {data,error}=await db.auth.signUp({
-    email:$("email").value.trim(),password:$("password").value
+    email:$("email").value.trim(),
+    password:$("password").value,
+    options:{
+      emailRedirectTo:"https://ywh628.github.io/to-wxc/"
+    }
   });
   if(error)showMessage("注册失败："+error.message);
-  else if(!data.session)showMessage("注册成功！请查看邮箱并点击验证链接，再回来登录。");
+  else if(!data.session)showMessage("注册成功！请查看邮箱并点击验证链接。");
   else showMessage("注册成功！");
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();};
